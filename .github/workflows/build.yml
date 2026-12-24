@@ -1,0 +1,41 @@
+name: Windows build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          architecture: x64
+      - name: Build
+        run: call .\build.bat
+        shell: cmd
+        timeout-minutes: 30
+      - name: Check ZIP
+        shell: pwsh
+        run: |
+          if (-not (Test-Path GTATravelExplorer_Windows11.zip -PathType Leaf)) { Write-Error "ZIP not found"; exit 1 }
+          python verify_zip.py GTATravelExplorer_Windows11.zip
+          exit $LASTEXITCODE
+      - name: Upload program ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          path: GTATravelExplorer_Windows11.zip
+          archive: false
+          if-no-files-found: error
+      - name: Ensure log exists
+        if: always()
+        shell: pwsh
+        run: if (-not (Test-Path selftest.log)) { "Build stopped before build.bat wrote a log. See the Actions console." | Set-Content selftest.log }
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: selftest-log
+          path: selftest.log
+          if-no-files-found: warn
