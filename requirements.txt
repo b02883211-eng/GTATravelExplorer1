@@ -1,0 +1,9 @@
+PySide6-Essentials>=6.10.1
+requests
+Pillow
+qrcode
+numpy
+rapidocr
+onnxruntime>=1.24
+opencv-python-headless>=4.12
+pyinstaller>=6.16
